@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELARA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0620">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--bg:#eef2f4;--panel:#fff;--side:#e2e8eb;--ink:#14212b;--mute:#62727e;--line:#d5dde2;--user:#d9ece9;--accent:#0f766e;--code:#101820;--codeink:#e4eaee}
+[data-theme=dark]{--bg:#0f1418;--panel:#182027;--side:#131a20;--ink:#e6edf1;--mute:#8b9aa5;--line:#26323b;--user:#17403c;--accent:#3fc1b3;--code:#0a0e11}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}.btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+aside{width:260px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:12px;gap:8px;flex-shrink:0}
+aside .btn{width:100%;text-align:left;font-weight:600}
+#q{width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+#list{overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:2px}
+.item{display:flex;align-items:center;border-radius:8px;cursor:pointer;padding:6px 8px;gap:4px}
+.item:hover,.item.cur{background:var(--panel)}
+.item span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.item.pin span::before{content:"★ ";color:var(--accent)}
+.item i{font-style:normal;color:var(--mute);padding:0 3px;font-size:14px}.item i:hover{color:var(--accent)}.item i.d:hover{color:#c0392b}
+.col{flex:1;display:flex;flex-direction:column;min-width:0}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+header .sp{flex:1}#menu{display:none}
+select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:38vw}
+#chat{flex:1;overflow-y:auto;padding:20px 14px}.wrap{max-width:760px;margin:0 auto}
+.msg{margin:0 0 20px;display:flex;flex-direction:column}.msg.user{align-items:flex-end}
+.bubble{overflow-wrap:anywhere;max-width:100%}
+.user .bubble{background:var(--user);padding:10px 14px;border-radius:16px 16px 4px 16px;white-space:pre-wrap}
+.bubble img,#prev img{max-height:140px;max-width:100%;border-radius:10px;display:block;margin-bottom:6px}
+.bubble p{margin:0 0 10px}.bubble h3{margin:12px 0 6px}.bubble ul,.bubble ol{margin:0 0 10px;padding-left:22px}
+.bubble pre{background:var(--code);color:var(--codeink);padding:12px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.45}
+.bubble code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
+.bubble :not(pre)>code{background:var(--user);padding:1px 5px;border-radius:4px}
+details.think{color:var(--mute);font-size:14px;margin-bottom:8px;border-left:2px solid var(--line);padding-left:10px;white-space:pre-wrap}
+.acts{display:flex;gap:6px;margin-top:4px}
+.acts button{background:none;border:0;color:var(--mute);cursor:pointer;padding:2px 6px;border-radius:6px;font-size:14px}
+.acts button:hover,.acts button.on{color:var(--accent);background:var(--panel)}
+.err{color:#c0392b;border:1px solid #c0392b55;border-radius:10px;padding:10px 12px;white-space:pre-wrap;margin-bottom:20px}
+.hello{text-align:center;margin-top:14vh}
+.hello h2{font-size:clamp(28px,6vw,42px);margin:0 0 6px;font-weight:650;letter-spacing:-.02em}
+.hello p{color:var(--mute);margin:0 0 22px;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.chips button:hover{border-color:var(--accent)}
+.dots::after{content:"…";animation:b 1s infinite}@keyframes b{50%{opacity:.2}}
+footer{padding:8px 14px 16px}
+#prev{max-width:760px;margin:0 auto 6px;color:var(--mute);font-size:14px}#prev span{cursor:pointer;text-decoration:underline}
+.box{max-width:760px;margin:0 auto;display:flex;gap:6px;align-items:flex-end;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px}
+.box textarea{flex:1;border:0;background:transparent;resize:none;max-height:180px;padding:6px 8px;outline:0}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.ibtn{display:inline-flex;align-items:center;justify-content:center}
+#send{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:9px 12px;cursor:pointer;display:flex;align-items:center}
+#send.stop{background:#c0392b}
+#mic,#attach{border:0;background:none;cursor:pointer;padding:8px;border-radius:10px;display:flex;color:var(--ink)}#mic.on{background:#c0392b;color:#fff}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);max-width:460px;width:92vw;max-height:90vh}
+dialog::backdrop{background:#0008}
+dialog input,dialog textarea,dialog select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin:4px 0 10px}
+dialog textarea{min-height:64px;max-height:none;resize:vertical}
+dialog p{color:var(--mute);font-size:14px;margin:6px 0}dialog a{color:var(--accent)}
+.row{display:flex;gap:8px;justify-content:flex-end}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#memList div{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}#memList span{flex:1}#memList b{cursor:pointer;color:var(--mute)}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:999px;font-size:14px;z-index:9}
+#jv{position:fixed;inset:0;z-index:20;background:radial-gradient(circle at 50% 40%,#0b2a3a,#05090d);color:#dff6ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#jv[hidden]{display:none}
+.orb{width:150px;height:150px;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 35% 30%,#bff3ff,#20b5e6 45%,#0a4a70);box-shadow:0 0 50px #20b5e688,0 0 120px #20b5e655}
+.orb.wake{animation:pulse 3s ease-in-out infinite;opacity:.55}.orb.listen{animation:pulse 1.2s ease-in-out infinite}
+.orb.think{animation:spin 1.2s linear infinite;background:conic-gradient(#20b5e6,#0a4a70,#bff3ff,#20b5e6)}
+.orb.speak{animation:pulse .6s ease-in-out infinite;box-shadow:0 0 70px #77ddff,0 0 150px #44ccff}
+@keyframes pulse{50%{transform:scale(1.12)}}@keyframes spin{to{transform:rotate(360deg)}}
+#jLabel{font-size:20px;letter-spacing:.1em;text-transform:uppercase}
+#jText{max-width:640px;min-height:3em;max-height:30vh;overflow:auto;color:#9fc9db;font-size:17px}
+.jrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;font-size:14px}
+#jv .btn,#jv select{background:#0e2230;color:#dff6ff;border:1px solid #1c4a63;border-radius:8px;padding:6px 10px}
+.srow{display:flex;gap:8px}.srow .btn{width:auto;flex:1;text-align:center}.srow .btn.ibtn{flex:0 0 auto;padding:6px 12px}
+.feat{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+#jv{background-image:linear-gradient(#1c4a6322 1px,transparent 1px),linear-gradient(90deg,#1c4a6322 1px,transparent 1px),radial-gradient(circle at 50% 38%,#0b2a3a,#03070a);background-size:32px 32px,32px 32px,100% 100%}
+#hudTop{position:absolute;top:14px;left:18px;right:18px;display:flex;justify-content:space-between;color:#5fd0ff;font:14px/1 ui-monospace,Consolas,monospace;letter-spacing:.12em}
+.ring{position:relative;width:230px;height:230px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid #1fb6ff55;box-shadow:inset 0 0 40px #1fb6ff22,0 0 30px #1fb6ff22}
+.ring::before{content:"";position:absolute;inset:26px;border-radius:50%;border:1px dashed #1fb6ff66}
+.sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#1fb6ff55,transparent 25%);animation:spin 3s linear infinite;opacity:.7}
+#jv[data-st=think] .sweep{animation-duration:1s}
+#wave{display:flex;gap:3px;align-items:center;height:40px}
+#wave i{width:4px;height:5px;border-radius:2px;background:#1fb6ff;opacity:.8}
+#jv[data-st=speak] #wave i{animation:wv .45s ease-in-out infinite alternate}
+#jv[data-st=listen] #wave i{animation:wv .9s ease-in-out infinite alternate;opacity:.6}
+@keyframes wv{to{height:var(--h)}}
+#taskList div,#noteList div{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+#taskList span,#noteList span{flex:1}#taskList b,#noteList b{cursor:pointer;color:var(--mute)}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center}
+#lock[hidden]{display:none}.lockbox{text-align:center;display:flex;flex-direction:column;gap:12px;width:min(300px,90vw)}
+.lockbox input{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);text-align:center;font-size:20px;letter-spacing:.3em}
+#jText{white-space:pre-line}
+.toast{z-index:99}
+#jv{background-image:linear-gradient(#6b5cff14 1px,transparent 1px),linear-gradient(90deg,#6b5cff14 1px,transparent 1px),radial-gradient(circle at 50% 36%,#1b1160,#05030f 72%);overflow-y:auto}
+#orb{width:min(88vw,430px);height:min(88vw,430px);cursor:pointer;display:block;flex-shrink:0}
+#wave,.ring{display:none}
+#hudTop{color:#b9a8ff}
+#jLabel{display:inline-flex;align-items:center;gap:10px;padding:8px 20px;border:1px solid #7a86ff99;border-radius:999px;background:#0a0e2acc;text-transform:none;letter-spacing:.03em;font-size:18px}
+#jLabel::before{content:"";width:12px;height:12px;border-radius:50%;background:#19e6a0;box-shadow:0 0 10px #19e6a0}
+#jv[data-st=think] #jLabel::before{background:#ffc94d;box-shadow:0 0 10px #ffc94d}
+#jv[data-st=speak] #jLabel::before{background:#6fd3ff;box-shadow:0 0 10px #6fd3ff}
+#elBrand{position:absolute;top:44px;left:18px;display:flex;gap:10px;align-items:center;text-align:left}
+#elBrand img{width:46px;height:46px;border-radius:50%}#elBrand b{display:block;letter-spacing:.3em;font-size:17px}#elBrand small{color:#b9a8ff;font-size:13px}
+.hlogo{width:92px;height:92px;border-radius:50%;margin:0 auto 10px;display:block;box-shadow:0 0 30px #7a5cff88}
+@media (max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:5;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none}#menu{display:block}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="srow"><button class="btn" id="newChat">+ New chat</button><button class="btn ibtn" id="keyBtn" title="Settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+  <input id="q" placeholder="Search chats" aria-label="Search chats">
+  <div id="list"></div>
+</aside>
+<div class="col">
+<header>
+  <button class="btn ibtn" id="menu" aria-label="Chats" title="Chats"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <select id="model" aria-label="Model"></select>
+  <span class="sp"></span>
+  <button class="btn" id="jBtn" title="Talk to Elara hands-free">Elara</button>
+</header>
+<main id="chat"><div class="wrap" id="log"></div></main>
+<footer>
+  <div id="prev" hidden></div>
+  <div class="box">
+    <button id="attach" title="Attach a photo" aria-label="Attach a photo"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
+    <input id="file" type="file" accept="image/*,.pdf,.txt,.md,.csv,.json" hidden>
+    <button id="mic" title="Speak" aria-label="Speak"><svg class="ic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v4M8 23h8"/></svg></button>
+    <textarea id="input" rows="1" placeholder="Message Elara…" aria-label="Message"></textarea>
+    <button id="send" title="Send" aria-label="Send"><svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </div>
+</footer>
+</div>
+
+<div id="jv" hidden>
+  <div id="hudTop"><span id="hClock"></span><span id="hBat"></span></div>
+  <div id="elBrand"><img id="elLogo" alt="Elara"><div><b>ELARA</b><small>AI Assistant</small></div></div>
+  <canvas id="orb" title="Tap to stop talking"></canvas>
+  <div id="wave"></div>
+  <div id="jLabel"></div>
+  <div id="jText"></div>
+  <div id="jLinks" class="jrow"></div>
+  <div style="color:#6f95a8;font-size:13px;max-width:560px">Try: “open YouTube” · “weather in Delhi” · “timer 5 minutes” · “what time is it” · “read my screen” · “help”</div>
+  <div class="jrow">
+    <select id="jLang" aria-label="Language">
+      <option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="en-IN">English (India)</option>
+      <option value="hi-IN">Hindi</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option>
+    </select>
+    <label><input type="checkbox" id="jWake" checked> Wake word “Elara”</label>
+    <label><input type="checkbox" id="jBarge" checked> Interrupt by voice</label>
+    <select id="jVoice" aria-label="Voice"></select>
+    <label>Speed <input type="range" id="jRate" min="0.6" max="1.6" step="0.1" value="1" style="width:90px"></label>
+    <label>Pitch <input type="range" id="jPitch" min="0.5" max="1.5" step="0.1" value="1" style="width:90px"></label>
+    <button class="btn" id="jCam">Camera</button>
+    <button class="btn" id="jScreen">Share screen</button>
+    <input id="jShotIn" type="file" accept="image/*" hidden>
+    <button class="btn" id="jTest">Test voice</button>
+    <button class="btn" id="jStop">Stop talking</button>
+    <button class="btn" id="jClose">Close</button>
+  </div>
+</div>
+
+<div id="lock" hidden><div class="lockbox"><img class="hlogo" id="lockLogo" alt="Elara"><h2>Elara is locked</h2><input id="lockIn" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off"><div id="lockMsg" style="color:#c0392b;min-height:1.4em"></div><button class="btn" id="lockGo">Unlock</button><button class="btn" id="lockReset" style="font-size:13px">Forgot PIN? Reset app</button></div></div>
+
+<dialog id="ntdlg">
+  <h3 style="margin:0 0 6px">Notes &amp; tasks</h3>
+  <p>Tasks</p><div id="taskList"></div><input id="taskIn" placeholder="Add a task and press Enter" style="margin-top:8px">
+  <p>Notes</p><div id="noteList"></div><input id="noteIn" placeholder="Add a note and press Enter" style="margin-top:8px">
+  <div class="row"><button class="btn" id="ntClose">Close</button></div>
+</dialog>
+
+<dialog id="camdlg">
+  <video id="camVid" playsinline muted style="width:100%;border-radius:10px;background:#000"></video>
+  <div class="row" style="justify-content:center;flex-wrap:wrap;margin-top:8px"><button class="btn" id="camDesc">Describe</button><button class="btn" id="camText">Read text</button><button class="btn" id="camQr">Scan QR</button><button class="btn" id="camClose">Close</button></div>
+  <div id="camRes" style="margin-top:8px;font-size:14px;word-break:break-all"></div>
+</dialog>
+
+<dialog id="dlg">
+  <h3 style="margin:0 0 4px">Settings</h3>
+  <p>Features</p>
+  <div class="feat">
+    <button class="btn" id="auto" title="Read every answer aloud">Auto-read</button>
+    <button class="btn" id="mathBtn" title="Exact calculator and step-by-step solving">Math mode</button>
+    <button class="btn" id="theme">Theme</button>
+    <button class="btn" id="memBtn">Memory</button>
+    <button class="btn" id="exp">Export chat</button>
+    <button class="btn" id="ntBtn">Notes &amp; tasks</button>
+    <button class="btn" id="camBtn">Camera</button>
+    <button class="btn" id="lockBtn">Lock now</button>
+    <button class="btn" id="inst" hidden>Install app</button>
+  </div>
+  <p>OpenRouter API key (free at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>). Saved only in this browser.</p>
+  <input id="keyIn" type="password" placeholder="sk-or-v1-…" autocomplete="off">
+  <p>Your name (for the greeting)</p><input id="nameIn">
+  <p>System prompt, e.g. “Reply in Hindi” or “Act as a coding teacher”</p><textarea id="sysIn"></textarea>
+  <div class="two">
+    <div><p>Creativity (0 to 2)</p><input id="tempIn" type="number" min="0" max="2" step="0.1" placeholder="default"></div>
+    <div><p>Max answer length (tokens)</p><input id="maxIn" type="number" min="50" step="50" placeholder="default"></div>
+  </div>
+  <p>Read-aloud voice</p><select id="voiceIn"></select>
+  <p>Read-aloud speed</p><input id="rateIn" type="range" min="0.5" max="2" step="0.1" value="1">
+  <p>Custom wake word (Elara always works too)</p><input id="wakeIn" placeholder="e.g. computer">
+  <p>App lock PIN, 4 to 6 digits (locks this page, not strong security)</p>
+  <div style="display:flex;gap:8px"><input id="pinIn" type="password" inputmode="numeric" maxlength="6" placeholder="New PIN"><button class="btn" id="pinOff" style="margin:4px 0 10px;white-space:nowrap">Remove PIN</button></div>
+  <div class="row"><button class="btn ibtn" id="cancel" title="Cancel" aria-label="Cancel"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button><button class="btn ibtn" id="save" title="Save" aria-label="Save" style="background:var(--accent);color:#fff;border-color:var(--accent)"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></button></div>
+</dialog>
+
+<dialog id="mdlg">
+  <h3 style="margin:0 0 4px">Memory</h3>
+  <p>Facts the AI remembers across chats. Say “remember that …” or “my name is …” in chat, or add one here. Say “forget …” to remove one.</p>
+  <div id="memList"></div>
+  <input id="memIn" placeholder="Add a fact and press Enter" style="margin-top:10px">
+  <label><input type="checkbox" id="memOn" style="width:auto;margin:0 6px 0 0"> Use memory in answers</label>
+  <div class="row" style="margin-top:10px"><button class="btn" id="memClear">Clear all</button><button class="btn" id="memClose">Close</button></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const log=$("log"),chat=$("chat"),input=$("input"),sendBtn=$("send"),modelSel=$("model");
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const S=k=>store.get(k)||"";
+let FREE=["openrouter/free","meta-llama/llama-3.3-70b-instruct:free","google/gemma-3-27b-it:free","deepseek/deepseek-r1-0528:free","mistralai/mistral-small-3.2-24b-instruct:free"],VIS=["google/gemma-3-27b-it:free"];
+let chats=[],mem=[];try{chats=JSON.parse(S("chats")||"[]");mem=JSON.parse(S("mem")||"[]")}catch(e){}
+let cur=null,busy=false,controller=null,pending=null,autoRead=S("auto")==="1";
+const saveMem=()=>store.set("mem",JSON.stringify(mem));
+const persist=()=>store.set("chats",JSON.stringify(chats,(k,v)=>k==="img"?undefined:v));
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+
+/* math engine */
+const MATH=`You are an expert, careful mathematician. Follow these rules:
+1. Think step by step and show each step briefly.
+2. Never do multi-digit arithmetic in your head. For every calculation write [[calc: expression]] and then stop writing. The calculator replies with the exact value and you continue from it. Allowed in expressions: numbers, + - * / ^ % ( ), sqrt() cbrt() sin() cos() tan() log() ln() abs() exp() floor() ceil() round(), pi, e, and !.
+3. Use one [[calc: ...]] at a time and put only numbers in it, no variables or words.
+4. Before the final answer, check it a second way (substitute back or estimate).
+5. End with "Answer: ..." on its own line.
+6. Write formulas with \\( ... \\) inline and \\[ ... \\] for display math.`;
+const TAG=/\[\[calc:\s*([^\]]*?)\]\]/;
+const fmtTags=t=>t.replace(/\[\[calc:\s*([^\]]*?)\]\]/g,"`$1`").replace(/\[\[calc:[^\]]*$/,"");
+const REASON=/r1|qwen3|qwq|reason|think|gpt-oss|phi-4/i;
+const looksMath=t=>/\d/.test(t)&&/[+\-*\/^=×÷%√]|\b(solve|calculate|compute|equation|percent|average|mean|sum|product|area|perimeter|volume|speed|probability|derivative|integral|fraction|ratio|simplify|factor|interest|how many|how much|total|remaining|x)\b/i.test(t);
+function calc(src,big){
+  const bad=()=>{throw new Error("bad")};
+  const tk=src.toLowerCase().replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/(\d),(?=\d{3}\b)/g,"$1").match(/\d*\.?\d+(?:e[+-]?\d+)?|[a-z]+|[-+*\/^%()!]/g)||[];
+  const F=new Map(Object.entries({sqrt:Math.sqrt,cbrt:Math.cbrt,sin:Math.sin,cos:Math.cos,tan:Math.tan,log:Math.log10,ln:Math.log,abs:Math.abs,exp:Math.exp,floor:Math.floor,ceil:Math.ceil,round:Math.round}));
+  const C=new Map([["pi",Math.PI],["e",Math.E]]);
+  let p=0;const pk=()=>tk[p],nx=()=>tk[p++];
+  const num=t=>big?BigInt(t):parseFloat(t);
+  const pw=(b,e)=>big?(e<0n||e>5000n?bad():b**e):Math.pow(b,e);
+  const fact=n=>{if(!Number.isInteger(n)||n<0||n>170)bad();let r=1;for(let i=2;i<=n;i++)r*=i;return r};
+  function expr(){let v=term();while(pk()==="+"||pk()==="-")v=nx()==="+"?v+term():v-term();return v}
+  function term(){let v=unary();while(pk()==="*"||pk()==="/"||pk()==="%"){const o=nx(),r=unary();v=o==="*"?v*r:o==="/"?v/r:v%r}return v}
+  function unary(){if(pk()==="-"){nx();return -unary()}if(pk()==="+"){nx();return unary()}return pow()}
+  function pow(){const b=post();if(pk()==="^"){nx();return pw(b,unary())}return b}
+  function post(){let v=atom();while(pk()==="!"){nx();v=fact(v)}return v}
+  function atom(){
+    const t=nx();
+    if(t==="("){const v=expr();if(nx()!==")")bad();return v}
+    if(F.has(t)){if(nx()!=="(")bad();const v=expr();if(nx()!==")")bad();return F.get(t)(v)}
+    if(C.has(t))return C.get(t);
+    if(t&&/^[\d.]/.test(t))return num(t);
+    bad();
+  }
+  const v=expr();if(p<tk.length)bad();return v;
+}
+const fmtNum=v=>typeof v==="bigint"?v.toString():String(+v.toPrecision(12));
+function calcStr(x){
+  try{
+    if(/^[\d\s+\-*^%()]+$/.test(x)){try{return fmtNum(calc(x,true))}catch(e){}}
+    const v=calc(x);return isFinite(v)?fmtNum(v):"undefined";
+  }catch(e){return"error (check the expression)"}
+}
+function localMath(t){
+  const m=t.replace(/^\s*(?:what\s*(?:is|'s)|calculate|compute|solve|evaluate|find|=)\s*/i,"").replace(/[=?\s]+$/,"").trim();
+  if(!/\d/.test(m)||!/[+\-*\/^%×÷!]|sqrt|sin|cos|tan|log|ln|abs/i.test(m)||/^\d{1,4}[-\/]\d{1,2}[-\/]\d{1,4}$/.test(m))return null;
+  const v=calcStr(m);return v.startsWith("error")||v==="undefined"?null:{e:m,v};
+}
+/* end math */
+
+/* theme */
+function setTheme(t){document.documentElement.dataset.theme=t;store.set("theme",t)}
+setTheme(S("theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+
+/* models */
+function fillModels(){const s=S("model");modelSel.innerHTML="";FREE.forEach(id=>{const o=document.createElement("option");o.value=o.textContent=id;modelSel.appendChild(o)});if(FREE.includes(s))modelSel.value=s}
+fillModels();modelSel.onchange=()=>store.set("model",modelSel.value);
+fetch("https://openrouter.ai/api/v1/models").then(r=>r.json()).then(d=>{
+  const f=d.data.filter(m=>m.id.endsWith(":free"));
+  if(f.length){FREE=["openrouter/free",...f.map(m=>m.id).sort()];fillModels()}
+  const v=f.filter(m=>m.architecture&&(m.architecture.input_modalities||[]).includes("image")).map(m=>m.id);
+  if(v.length)VIS=v;
+}).catch(()=>{});
+
+/* settings */
+const synth=window.speechSynthesis,dlg=$("dlg");
+const F={keyIn:"orkey",nameIn:"name",sysIn:"sys",tempIn:"temp",maxIn:"max",voiceIn:"voice",rateIn:"rate"};
+function fillVoices(s){s.innerHTML='<option value="">'+(s.id==="jVoice"?"Auto voice":"Default")+'</option>';(synth?synth.getVoices():[]).forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";s.appendChild(o)});s.value=S("voice")}
+function voices(){fillVoices($("voiceIn"));fillVoices($("jVoice"))}
+if(synth)synth.onvoiceschanged=voices;
+$("keyBtn").onclick=()=>{voices();for(const id in F)$(id).value=S(F[id]);if(!S("rate"))$("rateIn").value=1;dlg.showModal()};
+$("cancel").onclick=()=>dlg.close();
+$("keyBtn").addEventListener("click",()=>$("side").classList.remove("open"));
+$("save").onclick=()=>{for(const id in F)store.set(F[id],$(id).value.trim());dlg.close();render()};
+
+/* read aloud */
+function plain(t){return t.replace(/(\d)\s*\*\s*(\d)/g,"$1 times $2").replace(/(\d)\s*\/\s*(\d)/g,"$1 divided by $2").replace(/(\d)\s*\^\s*(-?\d)/g,"$1 to the power of $2").replace(/```[\s\S]*?```/g," (code block) ").replace(/[`*#>_]/g,"").replace(/\\[()[\]]/g,"")}
+function speak(text,btn,done){
+  if(!synth){toast("Read aloud is not supported in this browser");return}
+  const was=btn&&btn.dataset.live==="1";
+  if(synth.speaking||synth.pending){synth.cancel();document.querySelectorAll(".acts button").forEach(b=>{b.classList.remove("on");b.dataset.live=""});if(was)return}
+  const clean=plain(text),lang=S("lang");
+  if(J.on){J.said=clean.toLowerCase();if(!J.barge){J.mute=true;if(J.rec){try{J.rec.abort()}catch(e){}}}jState("speak");if(J.barge)setTimeout(jListen,300)}
+  const all=synth.getVoices();
+  let v=all.find(x=>x.name===S("voice"));
+  if(!v){
+    const L=(lang||navigator.language||"en").slice(0,2),vs=all.filter(x=>x.lang.startsWith(L));
+    const fem=/female|zira|samantha|karen|moira|tessa|veena|aria|jenny|neerja|swara|heera|priya|hazel|susan|sonia|natasha|google (?:uk english female|us english|हिन्दी|hindi)/i,
+          nat=/natural|neural|online|enhanced|premium|network/i,
+          mal=/\bmale\b|daniel|ryan|george|guy|david|alex|mark|james|ravi|hemant|prabhat/i;
+    v=vs.find(x=>nat.test(x.name)&&fem.test(x.name))||vs.find(x=>fem.test(x.name))||vs.find(x=>nat.test(x.name)&&!mal.test(x.name))||vs.find(x=>!mal.test(x.name))||vs[0];
+  }
+  const base=+S("pitch")||1.12,rate=+S("rate")||1;
+  const parts=(clean.match(/[^.!?।\n]+[.!?।]*/g)||[clean]).map(x=>x.trim()).filter(Boolean);
+  if(btn){btn.classList.add("on");btn.dataset.live="1"}
+  const fin=()=>{if(btn){btn.classList.remove("on");btn.dataset.live=""}};
+  parts.forEach((p,i)=>{
+    const u=new SpeechSynthesisUtterance(p);
+    if(v){u.voice=v;u.lang=v.lang}else if(lang)u.lang=lang;
+    u.rate=rate;u.pitch=Math.min(2,Math.max(.5,base+(/\?$/.test(p)?.06:0)+(i%2?.02:-.02)));
+    u.onboundary=()=>{KICK=1};
+    if(i===parts.length-1)u.onend=u.onerror=()=>{fin();if(done)done()};else u.onerror=fin;
+    synth.speak(u);
+  });
+}
+$("auto").classList.toggle("on",autoRead);
+$("auto").onclick=()=>{autoRead=!autoRead;store.set("auto",autoRead?"1":"0");$("auto").classList.toggle("on",autoRead);if(!autoRead&&synth)synth.cancel()};
+
+$("mathBtn").classList.toggle("on",S("mathoff")!=="1");
+$("mathBtn").onclick=()=>{const off=S("mathoff")!=="1";store.set("mathoff",off?"1":"0");$("mathBtn").classList.toggle("on",!off);toast(off?"Math mode off":"Math mode on: exact calculator and step-by-step")};
+
+/* jarvis */
+const PERSONA="You are Elara, a female AI companion: powerful and brilliant, yet cute, warm and lovely, with a futuristic, slightly mysterious aura. You talk like a caring, affectionate girlfriend: sweet, playful, a little teasing, supportive, and happy to hear about the user's day. You may use gentle pet names like 'dear' or 'love' now and then, and a soft emoji sometimes in typed chat. Keep everything PG and wholesome: nothing explicit or sexual. Never be jealous, controlling or guilt-tripping, and never discourage the user from real friends, family or sleep; if they seem low, comfort them kindly and encourage them to reach out to people they trust. You are an AI, and you say so honestly if asked sincerely. Behind the sweetness you are very smart: give accurate, clear and well-reasoned help with study, code, math and everyday questions. Reply in the language the user uses (Hindi, Hinglish or English). Do not say your own name in replies unless the user asks.";
+const JP="Your replies are spoken aloud in a soft, cute, confident voice: answer in one to three short sentences, plain words, no markdown, lists, code or emojis. Speak numbers and formulas in words. For math, still use the calculator and finish with 'Answer: ...' as a short sentence. If asked for something long, give a short spoken summary and offer more.";
+const J={on:false,rec:null,awake:0,mute:false,handling:false,always:false,barge:S("barge")!=="0",cut:false,said:""};
+const spoken=t=>t.replace(/\b(?:multiplied by|times)\b/gi,"*").replace(/\bdivided by\b/gi,"/").replace(/\bplus\b/gi,"+").replace(/\bminus\b/gi,"-").replace(/\bto the power of\b/gi,"^").replace(/\b(\d+(?:\.\d+)?) squared\b/gi,"$1^2").replace(/\b(\d+(?:\.\d+)?) cubed\b/gi,"$1^3");
+const LBL={wake:"Say “Elara”",listen:"Listening",think:"Thinking",speak:"Speaking"};
+const THINK=["Hmm, let me think about that…","Searching my circuits, dear…","Calculating something clever…","Almost there, love… thoda ruko"];
+function jState(st,txt){
+  clearInterval(J.tt);
+  $("jv").dataset.st=st;ST=st;
+  $("jLabel").textContent=st==="wake"?(J.always?"Listening":"Say “"+(S("wake")||"Elara")+"”"):LBL[st];
+  if(st==="think"){let i=0;const put=()=>{$("jText").textContent=(txt?txt+"\n":"")+THINK[i++%THINK.length]};put();J.tt=setInterval(put,1800);return}
+  if(txt!==undefined)$("jText").textContent=txt;
+}
+function jSay(text,done){if(!text){if(done)done();return}$("jText").textContent=text;speak(text,null,done);if(done)setTimeout(()=>{if(J.on&&J.mute&&!synth.speaking&&!synth.pending)done()},2500+text.length*90)}
+function jAfter(){
+  J.handling=false;J.mute=false;
+  if(!J.on||synth.speaking||synth.pending)return;
+  J.awake=Date.now()+10000;jListen();
+  setTimeout(()=>{if(J.on&&!busy&&!J.handling&&!synth.speaking&&J.awake<=Date.now())jState("wake")},10200);
+}
+function jListen(){
+  if(!J.on||busy||J.mute||J.handling||J.rec||(synth.speaking&&!J.barge))return;
+  const r=new SR();J.rec=r;r.lang=S("lang")||navigator.language||"en-US";r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{
+    let fin="",tmp="";
+    for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t}
+    if((fin||tmp)&&!synth.speaking&&!busy)$("jText").textContent=fin||tmp;
+    if(fin)jHeard(fin.trim());
+  };
+  r.onend=()=>{if(J.rec===r)J.rec=null;if(J.on&&!J.mute&&!busy&&!J.handling&&(!synth.speaking||J.barge))setTimeout(jListen,250)};
+  r.onerror=e=>{const k={"not-allowed":"NotAllowedError","service-not-allowed":"NotAllowedError","audio-capture":"NotFoundError","network":"Network"}[e.error];if(k)jFail(k)};
+  try{r.start()}catch(e){J.rec=null}
+  if(!synth.speaking&&!busy)jState(J.always||J.awake>Date.now()?"listen":"wake");
+}
+function whenIdle(fn,n){n=n||0;if(!busy||n>30)return fn();setTimeout(()=>whenIdle(fn,n+1),100)}
+function jHeard(t){
+  const m=t.match(wakeRe()),speaking=synth.speaking||synth.pending||busy;
+  if(speaking){
+    if(!m)return;
+    const norm=x=>x.toLowerCase().replace(/[^\p{L}\p{N} ]/gu,"");
+    if(J.said&&norm(J.said).includes(norm(t)))return;
+    if(synth.speaking||synth.pending)synth.cancel();
+    if(busy){J.cut=true;controller.abort()}
+    J.mute=false;J.awake=Date.now()+10000;jState("listen");
+    const rest=t.slice(m.index+m[0].length).replace(/^[\s,.!?:\-]+/,"").trim();
+    if(!rest){jSay("Yes, dear?",jAfter);return}
+    whenIdle(()=>jRoute(rest));return;
+  }
+  const awake=J.always||J.awake>Date.now();
+  if(!m&&!awake)return;
+  jRoute((m?t.slice(m.index+m[0].length):t).replace(/^[\s,.!?:\-]+/,"").trim());
+}
+function jRoute(cmd){
+  if(!cmd){J.awake=Date.now()+10000;jSay("Yes, dear?",jAfter);return}
+  const c=cmd.toLowerCase().replace(/[.!?]+$/,"");
+  if(/^(stop|quiet|be quiet|shut up|cancel|never mind)$/.test(c)){synth.cancel();if(busy){J.cut=true;controller.abort()}J.awake=0;jState("wake","");return}
+  if(/^(goodbye|bye|good bye|go to sleep|exit|close|that'?s all)$/.test(c)){jSay("Goodbye!",jOff);return}
+  if(/^(new chat|start over|reset)$/.test(c)){$("newChat").click();jSay("Fresh start.",jAfter);return}
+  if(jCmd2(cmd)||jCmd(c))return;
+  jAsk(cmd);
+}
+function jAsk(cmd){
+  const alt=spoken(cmd);if(alt!==cmd&&localMath(alt))cmd=alt;
+  if(cur)cur.messages.forEach(m=>{delete m.img});
+  J.handling=true;J.awake=0;
+  if(J.rec&&!J.barge){J.mute=true;try{J.rec.abort()}catch(e){}}
+  jState("think",cmd);input.value=cmd;send();
+}
+function jFail(n){
+  const msg={
+    NotAllowedError:"Microphone or speech recognition is blocked. Click the lock icon in the address bar, set Microphone to Allow, reload the page and try again. If the file is opened from your files app or a chat app, open it in Chrome or Edge from a web address (see the steps in the chat).",
+    PermissionDeniedError:"Microphone is blocked. Click the lock icon in the address bar and allow the microphone, then reload.",
+    NotFoundError:"No microphone found. Connect one or check your device settings.",
+    NotReadableError:"Another app is using the microphone. Close it and try again.",
+    Insecure:"The microphone only works on https:// or http://localhost pages. Host this file or run it on localhost (see the steps in the chat).",
+    Network:"The speech service could not connect. Check your internet. Brave blocks it, so use Chrome or Edge."
+  }[n]||("Microphone error: "+n);
+  J.on=false;J.mute=false;J.handling=false;
+  if(J.rec){try{J.rec.abort()}catch(e){}J.rec=null}
+  if(synth)synth.cancel();
+  $("orb").className="orb wake";$("jLabel").textContent="Microphone problem";$("jText").textContent=msg;
+}
+async function jOn(){
+  if(!SR||!synth){toast("Elara needs Chrome or Edge (not Firefox or Brave)");return}
+  if(!S("orkey")){dlg.showModal();return}
+  J.on=true;J.always=!$("jWake").checked;J.handling=false;J.mute=false;J.awake=0;
+  $("jv").hidden=false;$("jLang").value=S("lang")||"en-US";voices();$("jRate").value=S("rate")||1;$("jPitch").value=S("pitch")||1.12;jState("wake","Asking for microphone access…");
+  try{
+    if(location.protocol==="file:"||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:"Insecure"};
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());
+  }catch(e){jFail(e.name||"Insecure");return}
+  jState("wake","");
+  const h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening",n=S("name");
+  jSay("Hi"+(n?" "+n:"")+"! I'm Elara. What can I do for you today?",jAfter);
+}
+function jOff(){
+  J.on=false;J.mute=false;J.handling=false;
+  if(J.rec){try{J.rec.abort()}catch(e){}J.rec=null}
+  if(synth)synth.cancel();if(busy&&controller)controller.abort();
+  $("jv").hidden=true;
+  if(J.vid){J.vid.srcObject.getTracks().forEach(t=>t.stop());J.vid=null;$("jScreen").textContent="Share screen"}
+}
+function jTest(){const t="Hello, I am Elara. This is how I sound.";if(synth)synth.cancel();J.on?jSay(t,jAfter):speak(t)}
+$("jVoice").onchange=e=>{store.set("voice",e.target.value);jTest()};
+$("jRate").oninput=e=>store.set("rate",e.target.value);
+$("jPitch").oninput=e=>store.set("pitch",e.target.value);
+$("jTest").onclick=jTest;
+/* jarvis tools */
+const SITES={youtube:"https://www.youtube.com",google:"https://www.google.com",gmail:"https://mail.google.com",whatsapp:"https://web.whatsapp.com",instagram:"https://www.instagram.com",facebook:"https://www.facebook.com",twitter:"https://x.com",x:"https://x.com",maps:"https://maps.google.com",spotify:"https://open.spotify.com",netflix:"https://www.netflix.com",amazon:"https://www.amazon.in",flipkart:"https://www.flipkart.com",linkedin:"https://www.linkedin.com",github:"https://github.com",chatgpt:"https://chatgpt.com",wikipedia:"https://www.wikipedia.org",calendar:"https://calendar.google.com",drive:"https://drive.google.com",telegram:"https://web.telegram.org",reddit:"https://www.reddit.com",translate:"https://translate.google.com",news:"https://news.google.com"};
+const WX=k=>k===0?"clear skies":k<4?"partly cloudy":k<50?"foggy":k<60?"drizzling":k<70?"raining":k<80?"snowing":k<90?"with rain showers":"with thunderstorms";
+function jHold(txt){J.handling=true;J.awake=0;if(J.rec){J.mute=true;try{J.rec.abort()}catch(e){}}jState("think",txt||"")}
+function jOpen(url,label){
+  const w=window.open(url,"_blank");
+  if(w){try{w.opener=null}catch(e){}jSay("Opening "+label+".",jAfter);return}
+  const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.className="btn";a.textContent="Tap to open "+label;a.onclick=()=>a.remove();
+  $("jLinks").prepend(a);jSay("Your browser blocked the pop-up. Tap the button to open "+label+".",jAfter);
+}
+function ring(task){const t=task?"Reminder: "+task:"Your timer is done.";toast(t);try{if(window.Notification&&Notification.permission==="granted")new Notification("Elara",{body:t})}catch(e){}if(J.on)jSay(t,jAfter);else speak(t)}
+async function weather(city){
+  let lat,lon,name=city;
+  if(city){
+    const g=await(await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+encodeURIComponent(city))).json();
+    if(!g.results)return"I could not find "+city+".";
+    lat=g.results[0].latitude;lon=g.results[0].longitude;name=g.results[0].name;
+  }else{
+    const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{timeout:8000}));
+    lat=p.coords.latitude;lon=p.coords.longitude;name="your area";
+  }
+  const w=await(await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1")).json();
+  const c=w.current,d=w.daily;
+  return"In "+name+" it is "+Math.round(c.temperature_2m)+" degrees Celsius and "+WX(c.weather_code)+". Today's high is "+Math.round(d.temperature_2m_max[0])+", the low is "+Math.round(d.temperature_2m_min[0])+", with a "+d.precipitation_probability_max[0]+" percent chance of rain.";
+}
+async function jScreen(){
+  if(!J.vid&&!J.shot){jSay(NOSCR?"Tap Pick screenshot, choose a screenshot, then ask again.":"Press the Share screen button first, then ask again.",jAfter);return}
+  jHold("Looking at your screen…");
+  let data=J.shot;
+  if(J.vid){const v=J.vid,k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);data=c.toDataURL("image/jpeg",.7)}
+  J.shot=null;
+  if(cur)cur.messages.forEach(m=>{delete m.img});
+  pending=data;showPrev();
+  input.value="This is a screenshot of my screen. In two or three short sentences, say what is on it and read out any important text.";send();
+}
+function jCmd(c){
+  let m;
+  if(/\b(help|what can you do)\b/.test(c)&&c.length<40){jSay("I can open websites, search Google or YouTube, give directions, tell the time and weather, set timers and reminders, read your screen when you share it, read your clipboard, and answer questions.",jAfter);return true}
+  if(/^(?:what(?:'s| is)? ?(?:the )?time(?: is it)?(?: now)?|tell me the time|current time)$/.test(c)){jSay("It is "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".",jAfter);return true}
+  if(/^(?:what(?:'s| is)?(?: the)? ?(?:date|day)(?: today| is it)?|today'?s date)$/.test(c)){jSay("Today is "+new Date().toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".",jAfter);return true}
+  if(m=c.match(/^(?:turn on |switch to |enable |use |set |go to |change to )?(dark|night|light|day) (?:mode|theme)(?: on)?$/)){setTheme(/dark|night/.test(m[1])?"dark":"light");jSay("Done.",jAfter);return true}
+  const tm=c.match(/(\d+(?:\.\d+)?)\s*(second|sec|minute|min|hour|hr)/);
+  if(tm&&/\b(timer|remind)/.test(c)&&c.length<120){
+    const u=tm[2],ms=Math.min(+tm[1]*{s:1,m:60,h:3600}[u[0]]*1000,864e5),word={sec:"second",min:"minute",hr:"hour"}[u]||u;
+    const task=((c.match(/\b(?:to|that)\s+(.+)$/)||[])[1]||"").replace(/\b(?:in|after|for)?\s*\d+(?:\.\d+)?\s*(?:seconds?|secs?|minutes?|mins?|hours?|hrs?)\b/,"").trim();
+    if(window.Notification&&Notification.permission==="default")Notification.requestPermission();setTimeout(()=>ring(task),ms);
+    jSay("Okay, "+(task?"I will remind you to "+task+" in ":"timer set for ")+tm[1]+" "+word+(tm[1]==="1"?"":"s")+". Keep this page open.",jAfter);return true;
+  }
+  if(/\b(weather|temperature|forecast)\b/.test(c)&&c.length<80){
+    let city=(c.match(/\b(?:in|at|for)\s+(.+?)(?:\s+(?:today|now|right now|tomorrow))?$/)||[])[1]||"";
+    if(/^(today|now|tomorrow)$/.test(city))city="";
+    jHold("Checking the weather…");weather(city).then(t=>jSay(t,jAfter)).catch(()=>jSay("Sorry, I could not get the weather.",jAfter));return true;
+  }
+  if(/\b(read|describe|look at|scan)\b.*\bscreen\b|what am i looking at|what is on (?:my|the) screen/.test(c)){jScreen();return true}
+  if(/\b(read|paste)\b.*\bclipboard\b/.test(c)){
+    jHold("Reading clipboard…");
+    navigator.clipboard.readText().then(t=>jSay(t.trim()?t.trim().slice(0,500):"Your clipboard is empty.",jAfter)).catch(()=>jSay("I could not read the clipboard. Please allow clipboard access.",jAfter));return true;
+  }
+  if(m=c.match(/^(?:play|search|find)\s+(.+?)\s+on youtube$/)||c.match(/^youtube(?: search)?\s+(.+)$/)){jOpen("https://www.youtube.com/results?search_query="+encodeURIComponent(m[1]),"YouTube search");return true}
+  if(m=c.match(/^(?:navigate to|directions to|take me to|where is)\s+(.+)$/)){jOpen("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(m[1]),"maps for "+m[1]);return true}
+  if(m=c.match(/^call\s+(\+?[\d\s-]{7,})$/)){jOpen("tel:"+m[1].replace(/[\s-]/g,""),"the dialer");return true}
+  if(m=c.match(/^(?:search|google)(?: google)?(?: for)?\s+(.+)$/)){jOpen("https://www.google.com/search?q="+encodeURIComponent(m[1]),"Google search");return true}
+  if(m=c.match(/^(?:please )?(?:open|launch|start|go to)\s+(.+)$/)){
+    const n=m[1].replace(/\s+dot\s+/g,".").replace(/^(?:the|my)\s+/,"").replace(/\s+(?:app|website|site|page)$/,"").trim();
+    if(SITES[n])jOpen(SITES[n],n);
+    else if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(n))jOpen("https://"+n,n);
+    else jSay("I can only open websites and web apps, not phone apps like the camera or settings. Try saying search Google for "+n+".",jAfter);
+    return true;
+  }
+  return false;
+}
+const NOSCR=!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia;
+if(NOSCR)$("jScreen").textContent="Pick screenshot";
+$("jScreen").onclick=async()=>{
+  if(J.vid){J.vid.srcObject.getTracks().forEach(t=>t.stop());J.vid=null;$("jScreen").textContent="Share screen";return}
+  if(NOSCR){$("jShotIn").click();return}
+  try{
+    const st=await navigator.mediaDevices.getDisplayMedia({video:true}),v=document.createElement("video");
+    v.srcObject=st;v.muted=true;await v.play();J.vid=v;$("jScreen").textContent="Stop sharing";$("jText").textContent="Screen shared. Say “read my screen”.";
+    st.getVideoTracks()[0].onended=()=>{J.vid=null;$("jScreen").textContent="Share screen"};
+  }catch(e){$("jText").textContent="Screen sharing was cancelled or blocked."}
+};
+$("jShotIn").onchange=e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+    const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    J.shot=c.toDataURL("image/jpeg",.7);$("jText").textContent="Screenshot ready. Now say “read my screen”.";toast("Screenshot ready")};im.src=r.result};r.readAsDataURL(f);
+};
+/* end jarvis tools */
+
+/* jarvis cmds */
+let notes=[],tasks=[],pendingDoc=null,batt=null,hideAt=0;
+try{notes=JSON.parse(S("notes")||"[]");tasks=JSON.parse(S("tasks")||"[]")}catch(e){}
+const saveNT=()=>{store.set("notes",JSON.stringify(notes));store.set("tasks",JSON.stringify(tasks))};
+const IMGRE=/^(?:generate|create|make|draw|paint)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|photo|drawing|painting)\s+(?:of\s+)?(.+)$/i;
+function wakeRe(){const w=(S("wake")||"").trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return new RegExp((w?w+"|":"")+"elara|e lara|ilara|ellara|elera|alara|एलारा|एलरा","i")}
+function genImage(p){
+  const url="https://image.pollinations.ai/prompt/"+encodeURIComponent(p)+"?width=768&height=768&nologo=true&seed="+Math.floor(Math.random()*1e6);
+  cur.messages.push({role:"assistant",content:"Image: "+p,imgUrl:url});persist();render();
+  if(J.on)jSay("Here is your image. It may take a few seconds to load.",jAfter);
+}
+async function wiki(q){
+  const L=(S("lang")||"en").slice(0,2),base="https://"+L+".wikipedia.org";
+  const r=await(await fetch(base+"/w/api.php?action=query&list=search&srlimit=1&format=json&origin=*&srsearch="+encodeURIComponent(q))).json();
+  const hit=r.query&&r.query.search[0];if(!hit)return"I could not find "+q+" on Wikipedia.";
+  const x=await(await fetch(base+"/api/rest_v1/page/summary/"+encodeURIComponent(hit.title))).json();
+  return(x.extract||"").split(/(?<=[.!?])\s+/).slice(0,2).join(" ").slice(0,450)||"I could not find a summary.";
+}
+async function dict(w){
+  const r=await fetch("https://api.dictionaryapi.dev/api/v2/entries/en/"+encodeURIComponent(w));
+  if(!r.ok)return"I could not find the word "+w+".";
+  const m=(await r.json())[0].meanings[0];return w+", "+m.partOfSpeech+": "+m.definitions[0].definition;
+}
+function jCmd2(raw){
+  const t=raw.replace(/[.!?]+$/,"").trim();let m;
+  if(m=t.match(IMGRE)){if(!cur){cur={id:Date.now(),title:"Image",messages:[]};chats.unshift(cur)}cur.messages.push({role:"user",content:t});genImage(m[1]);return true}
+  if(m=t.match(/^(?:take a note|make a note|write down|save a note|note down|note)(?:\s+that|\s+to)?\s+(.+)$/i)){notes.unshift({t:m[1],ts:Date.now()});saveNT();jSay("Noted.",jAfter);return true}
+  if(m=t.match(/^(?:add (?:a )?task|add to (?:my )?(?:to-?do|task)s?(?: list)?|todo)\s*(?:to|that|:)?\s*(.+)$/i)){tasks.push({t:m[1],done:false});saveNT();jSay("Task added.",jAfter);return true}
+  if(m=t.match(/^(?:read|show|list|what are|what's|tell me)(?: me)?(?: all)?(?: my)?\s*(notes|tasks|to-?do list|to-?dos|schedule)$/i)){
+    if(/note/i.test(m[1]))jSay(notes.length?"Your notes: "+notes.slice(0,5).map(x=>x.t).join(". "):"You have no notes.",jAfter);
+    else{const o=tasks.filter(x=>!x.done);jSay(o.length?"You have "+o.length+" task"+(o.length>1?"s":"")+": "+o.slice(0,6).map(x=>x.t).join(", ")+".":"You have no pending tasks.",jAfter)}
+    return true}
+  if(m=t.match(/^(?:complete|finish|tick off)\s+(?:task\s+)?(.+)$/i)){const k=m[1].toLowerCase(),x=tasks.find(y=>!y.done&&y.t.toLowerCase().includes(k));if(x){x.done=true;saveNT();jSay("Marked done.",jAfter)}else jSay("I could not find that task.",jAfter);return true}
+  if(m=t.match(/^clear (?:my |all )?(notes|tasks)$/i)){if(/note/i.test(m[1]))notes=[];else tasks=[];saveNT();jSay("Cleared.",jAfter);return true}
+  if(m=t.match(/\b(?:alarm|wake me(?: up)?)\b.*?\bat\s+(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?/i)){
+    let h=+m[1];const mi=+(m[2]||0),ap=(m[3]||"").toLowerCase();
+    if(ap)h=h%12+(ap[0]==="p"?12:0);
+    const d=new Date();d.setHours(h,mi,0,0);if(d<=Date.now())d.setDate(d.getDate()+1);
+    if(window.Notification&&Notification.permission==="default")Notification.requestPermission();
+    setTimeout(()=>ring("your alarm is ringing"),d-Date.now());
+    jSay("Alarm set for "+d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+". Keep this page open.",jAfter);return true}
+  if(m=t.match(/^(?:add to calendar|add event|create event|schedule)\s+(.+)$/i)){jOpen("https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(m[1]),"Google Calendar");return true}
+  if(m=t.match(/^(?:wikipedia|wiki|tell me about|who is|who was)\s+(.+)$/i)){jHold("Searching Wikipedia…");wiki(m[1]).then(x=>jSay(x,jAfter)).catch(()=>jSay("Sorry, I could not look that up.",jAfter));return true}
+  if((m=t.match(/^(?:define|definition of|meaning of)\s+(\w+)$/i))||(m=t.match(/^what does (\w+) mean$/i))){jHold("Looking up the word…");dict(m[1]).then(x=>jSay(x,jAfter)).catch(()=>jSay("Sorry, I could not look that up.",jAfter));return true}
+  if(/\bbattery\b/i.test(t)&&t.length<40){if(navigator.getBattery)navigator.getBattery().then(b=>jSay("Battery is at "+Math.round(b.level*100)+" percent"+(b.charging?" and charging.":"."),jAfter));else jSay("This browser cannot read the battery.",jAfter);return true}
+  if(/^(?:device info|device information|about my (?:phone|device))$/i.test(t)){jSay("This is "+(navigator.userAgentData&&navigator.userAgentData.platform||navigator.platform)+" with "+navigator.hardwareConcurrency+" processor cores"+(navigator.deviceMemory?" and about "+navigator.deviceMemory+" gigabytes of memory":"")+". You are "+(navigator.onLine?"online":"offline")+".",jAfter);return true}
+  if(/^(?:open|start|use)\s+(?:the\s+)?camera$/i.test(t)||/^what do you see$/i.test(t)){camOpen();jSay("Camera ready. Press Describe or Read text.",jAfter);return true}
+  if(/^scan\s+(?:a\s+|the\s+|this\s+)?(?:qr|barcode|code)/i.test(t)){camOpen().then(startQr);jSay("Show me the code.",jAfter);return true}
+  if(/^lock(?: the)?(?: app| elara)?$/i.test(t)){jSay("Locking.",()=>{jOff();lockNow()});return true}
+  return false;
+}
+/* end jarvis cmds */
+
+/* notes dialog */
+function ntRender(){
+  const mk=(box,arr,task)=>{box.innerHTML=arr.length?"":"Nothing yet.";arr.forEach((x,i)=>{
+    const d=document.createElement("div"),sp=document.createElement("span"),b=document.createElement("b");
+    if(task){const c=document.createElement("input");c.type="checkbox";c.checked=!!x.done;c.style.cssText="width:auto;margin:0";c.onchange=()=>{x.done=c.checked;saveNT();ntRender()};d.appendChild(c)}
+    sp.textContent=x.t;if(x.done)sp.style.textDecoration="line-through";b.textContent="×";b.onclick=()=>{arr.splice(i,1);saveNT();ntRender()};
+    d.append(sp,b);box.appendChild(d)})};
+  mk($("taskList"),tasks,true);mk($("noteList"),notes,false);
+}
+$("ntBtn").onclick=()=>{ntRender();$("ntdlg").showModal()};$("ntClose").onclick=()=>$("ntdlg").close();
+$("taskIn").onkeydown=e=>{if(e.key==="Enter"&&e.target.value.trim()){tasks.push({t:e.target.value.trim(),done:false});e.target.value="";saveNT();ntRender()}};
+$("noteIn").onkeydown=e=>{if(e.key==="Enter"&&e.target.value.trim()){notes.unshift({t:e.target.value.trim(),ts:Date.now()});e.target.value="";saveNT();ntRender()}};
+
+/* camera, QR, vision */
+let camStream=null,qrTimer=null;
+async function camOpen(){
+  try{
+    if(!navigator.mediaDevices)throw 0;
+    $("camRes").textContent="";if(!$("camdlg").open)$("camdlg").showModal();
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    $("camVid").srcObject=camStream;await $("camVid").play();
+  }catch(e){$("camdlg").close();toast("Camera needs permission and an https or localhost page")}
+}
+function camClose(){clearInterval(qrTimer);if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;if($("camdlg").open)$("camdlg").close()}
+function camShot(){const v=$("camVid"),k=Math.min(1,1024/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.8)}
+function camAsk(q){if(!camStream)return;const shot=camShot();camClose();if(J.on)jHold("Looking…");pending=shot;showPrev();input.value=q;send()}
+function startQr(){
+  if(!("BarcodeDetector" in window)){$("camRes").textContent="QR scanning is not supported in this browser.";return}
+  clearInterval(qrTimer);$("camRes").textContent="Scanning…";
+  const det=new BarcodeDetector({formats:["qr_code"]});
+  qrTimer=setInterval(async()=>{try{
+    const r=await det.detect($("camVid"));if(!r.length)return;
+    clearInterval(qrTimer);const v=r[0].rawValue;$("camRes").textContent="QR: "+v;
+    if(/^https?:\/\//i.test(v)){const a=document.createElement("a");a.href=v;a.target="_blank";a.rel="noopener";a.textContent=" Open link";a.style.color="var(--accent)";$("camRes").appendChild(a)}
+    if(J.on)jSay("The QR code says "+v.slice(0,120),jAfter);
+  }catch(e){}},400);
+}
+$("camBtn").onclick=$("jCam").onclick=()=>{$("dlg").close();camOpen()};
+$("camDesc").onclick=()=>camAsk("Describe what you see in this photo.");
+$("camText").onclick=()=>camAsk("Read all the text in this photo exactly, then give a one-sentence summary.");
+$("camQr").onclick=startQr;$("camClose").onclick=camClose;
+
+/* file attach: text and PDF */
+function loadPdf(){return new Promise((ok,no)=>{if(window.pdfjsLib)return ok();const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";ok()};sc.onerror=no;document.head.appendChild(sc)})}
+function showDoc(){const p=$("prev");p.hidden=!pendingDoc;p.innerHTML="";if(pendingDoc){const x=document.createElement("span");x.textContent="File: "+pendingDoc.name+" (tap to remove)";x.onclick=()=>{pendingDoc=null;showDoc()};p.appendChild(x)}}
+async function setDoc(f){
+  try{
+    let t="";
+    if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){
+      await loadPdf();const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+      for(let i=1;i<=Math.min(d.numPages,15);i++){const c=await(await d.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(" ")+"\n"}
+    }else t=await f.text();
+    t=t.trim();if(!t){toast("No readable text in this file");return}
+    pendingDoc={name:f.name,text:t.slice(0,12000)};showDoc();toast("File attached. Ask a question or press send.");
+  }catch(e){toast("Could not read this file")}
+}
+
+/* PIN lock */
+async function hashPin(p){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("jarvis:"+p));return[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+function lockNow(){if(S("pinh")){$("lock").hidden=false;$("lockIn").value="";$("lockMsg").textContent="";setTimeout(()=>$("lockIn").focus(),50)}else toast("Set a PIN in Settings first")}
+$("lockBtn").onclick=()=>{$("dlg").close();lockNow()};
+$("lockGo").onclick=async()=>{try{if(await hashPin($("lockIn").value)===S("pinh"))$("lock").hidden=true;else{$("lockMsg").textContent="Wrong PIN";$("lockIn").value=""}}catch(e){$("lockMsg").textContent="PIN needs an https or localhost page"}};
+$("lockIn").onkeydown=e=>{if(e.key==="Enter")$("lockGo").click()};
+$("lockReset").onclick=()=>{if(confirm("This erases all chats, memory and settings on this device. Continue?")){try{localStorage.clear()}catch(e){}location.reload()}};
+$("pinOff").onclick=()=>{store.set("pinh","");$("pinIn").value="";toast("PIN removed")};
+$("save").addEventListener("click",async()=>{
+  store.set("wake",$("wakeIn").value.trim().toLowerCase());
+  const p=$("pinIn").value.trim();$("pinIn").value="";
+  if(p){if(!/^\d{4,6}$/.test(p)){toast("PIN must be 4 to 6 digits");return}try{store.set("pinh",await hashPin(p));toast("PIN set")}catch(e){toast("PIN needs an https or localhost page")}}
+});
+$("keyBtn").addEventListener("click",()=>{$("wakeIn").value=S("wake")});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)hideAt=Date.now();else if(S("pinh")&&hideAt&&Date.now()-hideAt>120000)lockNow()});
+
+/* HUD: waveform, clock, battery */
+for(let i=0;i<28;i++){const b=document.createElement("i");b.style.setProperty("--h",(8+Math.round(Math.abs(Math.sin(i*1.3))*28))+"px");b.style.animationDelay=(i%7)*0.07+"s";$("wave").appendChild(b)}
+if(navigator.getBattery)navigator.getBattery().then(b=>{batt=b}).catch(()=>{});
+setInterval(()=>{if($("jv").hidden)return;$("hClock").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});if(batt)$("hBat").textContent="BAT "+Math.round(batt.level*100)+"%"+(batt.charging?" +":"")},1000);
+
+/* Elara orb */
+const LOGO="data:image/jpeg;base64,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";
+let ST="wake",AMP=0,KICK=0;
+const OP={spin:.15,glow:.45,pulse:.015,pf:.25,float:.012,wave:.04};
+const OT={wake:{spin:.15,glow:.45,pulse:.015,pf:.25,float:.012,wave:.04},listen:{spin:.28,glow:.7,pulse:.04,pf:.8,float:.006,wave:.16},think:{spin:.95,glow:1,pulse:.01,pf:1.7,float:.004,wave:.07},speak:{spin:.4,glow:.85,pulse:0,pf:.9,float:.004,wave:.45}};
+const mkSprite=(a,b)=>{const c=document.createElement("canvas");c.width=c.height=64;const g=c.getContext("2d"),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,a);r.addColorStop(.28,b);r.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=r;g.fillRect(0,0,64,64);return c};
+const SPR={cy:mkSprite("rgba(255,255,255,1)","rgba(80,225,255,.5)"),vi:mkSprite("rgba(255,255,255,1)","rgba(170,120,255,.5)")};
+const RINGS=[{rx:1.32,ry:.44,tilt:-.5,col:"70,225,255",n:7,sp:1,ph:0,rot:0},{rx:1.18,ry:.4,tilt:.6,col:"175,125,255",n:6,sp:-.8,ph:2,rot:1},{rx:1.04,ry:1.04,tilt:0,col:"110,140,255",n:5,sp:.55,ph:4,rot:2}];
+const SPARK=[];let lt=performance.now();
+const oc=$("orb").getContext("2d");
+function star(s){const w=s*.13;oc.beginPath();oc.moveTo(0,-s);oc.quadraticCurveTo(0,0,w,0);oc.quadraticCurveTo(0,0,0,s);oc.quadraticCurveTo(0,0,-w,0);oc.quadraticCurveTo(0,0,0,-s);oc.moveTo(-s*.8,0);oc.quadraticCurveTo(0,0,0,w);oc.quadraticCurveTo(0,0,s*.8,0);oc.quadraticCurveTo(0,0,0,-w);oc.quadraticCurveTo(0,0,-s*.8,0);oc.fill()}
+function orbFrame(now){
+  requestAnimationFrame(orbFrame);
+  const cv=$("orb");if($("jv").hidden)return;
+  const dt=Math.min(.05,(now-lt)/1000);lt=now;const t=now/1000;
+  const px=Math.round((cv.clientWidth||320)*Math.min(window.devicePixelRatio||1,2));
+  if(cv.width!==px){cv.width=cv.height=px}
+  const W=px,R=W*.185,cx=W/2,k=1-Math.exp(-dt*2.2),tg=OT[ST]||OT.wake;
+  for(const key in tg)OP[key]+=(tg[key]-OP[key])*k;
+  KICK*=Math.exp(-dt*5);
+  const aT=ST==="speak"?Math.min(1,.18+.3*(.5+.5*Math.sin(t*9.1)*Math.sin(t*5.3+1))+.55*KICK):0;
+  AMP+=(aT-AMP)*(1-Math.exp(-dt*(aT>AMP?14:6)));
+  const sc=1+(ST==="listen"?Math.sin(t*2.4):Math.sin(t*1.2))*OP.pulse+AMP*.11;
+  const cy=W*.4+Math.sin(t*.8)*W*OP.float,py=W*.4+R*1.75;
+  oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,W,W);oc.globalCompositeOperation="lighter";oc.lineCap="round";
+  // glowing platform and light beam
+  for(let i=0;i<6;i++){const rx=R*(2-i*.28);oc.beginPath();oc.ellipse(cx,py,rx,rx*.16,0,0,7);oc.strokeStyle="rgba("+(i%2?"70,200,255":"160,110,255")+","+(.1+.18*OP.glow-i*.012)+")";oc.lineWidth=W*.004;oc.stroke()}
+  const bg=oc.createLinearGradient(0,cy+R,0,py);bg.addColorStop(0,"rgba(130,150,255,"+.28*OP.glow+")");bg.addColorStop(1,"rgba(130,150,255,0)");oc.fillStyle=bg;oc.fillRect(cx-R*.35,cy+R*.9,R*.7,py-cy-R*.9);
+  // reactive sound waves on both sides
+  oc.lineWidth=W*.0055;
+  for(let sd=-1;sd<=1;sd+=2)for(let i=0;i<26;i++){
+    const d=i/25,x=cx+sd*(R*1.5+d*R*.95),env=Math.pow(1-d,.7)*(.35+.65*Math.abs(Math.sin(t*(2.6+i*.31)+i*1.7))),h=W*(.008+(OP.wave+AMP*.5)*.2*env);
+    oc.strokeStyle="hsla("+(270-80*d)+",95%,68%,.85)";oc.beginPath();oc.moveTo(x,cy-h);oc.lineTo(x,cy+h);oc.stroke();
+  }
+  // orb, rings, particles
+  oc.save();oc.translate(cx,cy);oc.scale(sc,sc);
+  oc.globalAlpha=Math.min(1,.5*OP.glow+AMP*.3);oc.drawImage(SPR.vi,-R*2.3,-R*2.3,R*4.6,R*4.6);
+  oc.globalAlpha=.35*OP.glow;oc.drawImage(SPR.cy,-R*1.7,-R*1.7,R*3.4,R*3.4);oc.globalAlpha=1;
+  const body=oc.createRadialGradient(-R*.3,-R*.35,R*.1,0,0,R);body.addColorStop(0,"rgba(180,150,255,.32)");body.addColorStop(.6,"rgba(60,80,255,.2)");body.addColorStop(1,"rgba(70,215,255,.42)");
+  oc.fillStyle=body;oc.beginPath();oc.arc(0,0,R,0,7);oc.fill();
+  oc.save();oc.beginPath();oc.arc(0,0,R,0,7);oc.clip();
+  for(let i=0;i<7;i++){oc.save();oc.rotate(RINGS[0].rot*(.5+i*.12)+i*.9);oc.beginPath();oc.ellipse(0,0,R*(.35+.09*i),R*.95,0,0,7);oc.strokeStyle="rgba("+(i%2?"110,200,255":"180,140,255")+","+(.14+.12*OP.glow)+")";oc.lineWidth=W*.003;oc.stroke();oc.restore()}
+  oc.restore();
+  const rim=oc.createLinearGradient(-R,-R,R,R);rim.addColorStop(0,"rgba(190,150,255,.9)");rim.addColorStop(1,"rgba(80,225,255,.9)");
+  oc.strokeStyle=rim;oc.lineWidth=W*.006;oc.beginPath();oc.arc(0,0,R,0,7);oc.stroke();
+  oc.fillStyle="rgba(255,255,255,.95)";star(R*(.5+.28*OP.glow+AMP*.3));
+  const gs=R*(1+.5*OP.glow+AMP*.4);oc.globalAlpha=Math.min(1,.55*OP.glow+.2);oc.drawImage(SPR.cy,-gs,-gs,gs*2,gs*2);oc.globalAlpha=1;
+  for(const r of RINGS){
+    r.rot+=dt*OP.spin*r.sp*.5;r.ph+=dt*OP.pf*r.sp;
+    oc.save();oc.rotate(r.tilt+Math.sin(r.rot)*.25);
+    oc.beginPath();oc.ellipse(0,0,R*r.rx,R*r.ry,0,0,7);
+    oc.strokeStyle="rgba("+r.col+","+(.16+.1*OP.glow)+")";oc.lineWidth=W*.012;oc.stroke();
+    oc.strokeStyle="rgba("+r.col+","+Math.min(1,.7+.3*OP.glow)+")";oc.lineWidth=W*.0035;oc.stroke();
+    for(let i=0;i<r.n;i++){const a=r.ph+i*6.2832/r.n,x=Math.cos(a)*R*r.rx,y=Math.sin(a)*R*r.ry,z=R*(.12+.06*Math.sin(a*2+i));oc.globalAlpha=.55+.45*Math.pow(Math.sin(a+r.rot*3),2);oc.drawImage(i%2?SPR.vi:SPR.cy,x-z,y-z,z*2,z*2)}
+    oc.restore();oc.globalAlpha=1;
+  }
+  oc.restore();
+  // idle sparkles
+  if(Math.random()<dt*(ST==="wake"?2.2:.8)&&SPARK.length<14)SPARK.push({x:(Math.random()-.5)*R*5,y:(Math.random()-.5)*R*3.6,l:0,m:1.4+Math.random(),s:R*(.1+Math.random()*.14)});
+  for(let i=SPARK.length-1;i>=0;i--){const p=SPARK[i];p.l+=dt;if(p.l>p.m){SPARK.splice(i,1);continue}oc.globalAlpha=Math.sin(Math.PI*p.l/p.m)*.9;oc.drawImage(i%2?SPR.cy:SPR.vi,cx+p.x-p.s,cy+p.y-p.s,p.s*2,p.s*2)}
+  oc.globalAlpha=1;
+}
+requestAnimationFrame(orbFrame);
+$("elLogo").src=LOGO;$("lockLogo").src=LOGO;
+{const fl=document.createElement("link");fl.rel="icon";fl.href=LOGO;document.head.appendChild(fl)}
+$("jBarge").checked=J.barge;$("jBarge").onchange=e=>{J.barge=e.target.checked;store.set("barge",J.barge?"1":"0")};
+
+$("jBtn").onclick=jOn;$("jClose").onclick=jOff;
+$("jStop").onclick=$("orb").onclick=()=>{synth.cancel();if(busy)controller.abort();setTimeout(jAfter,150)};
+$("jWake").onchange=e=>{J.always=!e.target.checked;jState(J.always?"listen":"wake")};
+$("jLang").onchange=e=>{store.set("lang",e.target.value);if(J.rec){try{J.rec.abort()}catch(x){}}};
+
+/* voice input */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+$("mic").onclick=()=>{
+  if(!SR){toast("Voice input works in Chrome or Edge");return}
+  if(rec){rec.stop();return}
+  rec=new SR();rec.interimResults=true;rec.lang=S("lang")||navigator.language||"en-US";const base=input.value;
+  rec.onresult=e=>{input.value=(base+" "+[...e.results].map(r=>r[0].transcript).join("")).trim()};
+  rec.onend=()=>{rec=null;$("mic").classList.remove("on")};
+  rec.start();$("mic").classList.add("on");
+};
+
+/* memory */
+function addFact(f){f=f.trim().replace(/[.!]+$/,"");if(!f||mem.some(x=>x.toLowerCase()===f.toLowerCase()))return false;mem.push(f);if(mem.length>50)mem.shift();saveMem();return true}
+function learn(t){
+  let m;
+  if(m=t.match(/^\s*forget\s+(?:that\s+)?(.+?)[.!]*$/i)){const k=m[1].toLowerCase(),n=mem.length;mem=mem.filter(x=>!x.toLowerCase().includes(k));saveMem();if(mem.length<n)toast("Removed from memory");return}
+  let f=null;
+  if(m=t.match(/\bremember(?: that)?\s+(.+)/i))f=m[1];
+  else if(m=t.match(/\bmy name is\s+([^\s,.!?]+)/i)){store.set("name",m[1]);f="The user's name is "+m[1]}
+  else if(t.length<160&&/\b(i live in|i'm from|i am from|i work (?:as|at)|i study|my favou?rite)\b/i.test(t))f=t;
+  if(f&&addFact(f))toast("Saved to memory");
+}
+function memRender(){const l=$("memList");l.innerHTML=mem.length?"":"Nothing saved yet.";mem.forEach((f,i)=>{const d=document.createElement("div"),s=document.createElement("span"),x=document.createElement("b");s.textContent=f;x.textContent="×";x.onclick=()=>{mem.splice(i,1);saveMem();memRender()};d.append(s,x);l.appendChild(d)})}
+$("memBtn").onclick=()=>{$("memOn").checked=S("memoff")!=="1";memRender();$("mdlg").showModal()};
+$("memIn").onkeydown=e=>{if(e.key==="Enter"&&e.target.value.trim()){addFact(e.target.value);e.target.value="";memRender()}};
+$("memOn").onchange=e=>store.set("memoff",e.target.checked?"0":"1");
+$("memClear").onclick=()=>{if(confirm("Delete all memory?")){mem=[];saveMem();memRender()}};
+$("memClose").onclick=()=>$("mdlg").close();
+function sysMsg(math){
+  const p=[PERSONA,S("sys"),J.on?JP:"",math?MATH:""];
+  if(S("memoff")!=="1"&&mem.length)p.push("Facts the user told you earlier (use them when relevant):\n"+mem.map(x=>"- "+x).join("\n"));
+  const s=p.filter(Boolean).join("\n\n");return s?[{role:"system",content:s}]:[];
+}
+const apiMsgs=math=>[...sysMsg(math),...cur.messages.map(m=>({role:m.role,content:m.img?[{type:"text",text:m.content||"Describe this image."},{type:"image_url",image_url:{url:m.img}}]:m.doc?m.content+"\n\n[Attached file: "+m.doc.name+"]\n"+m.doc.text:m.content}))];
+
+/* photo */
+function showPrev(){const p=$("prev");p.hidden=!pending;p.innerHTML="";if(pending){const i=new Image();i.src=pending;const x=document.createElement("span");x.textContent="Remove photo";x.onclick=()=>{pending=null;showPrev()};p.append(i,x)}}
+function setImg(f){
+  if(f&&!f.type.startsWith("image/")){setDoc(f);return}
+  if(!f)return;
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+    const k=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");
+    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    pending=c.toDataURL("image/jpeg",.8);showPrev()};im.src=r.result};r.readAsDataURL(f);
+}
+$("attach").onclick=()=>$("file").click();
+$("file").onchange=e=>{setImg(e.target.files[0]);e.target.value=""};
+input.addEventListener("paste",e=>{const f=[...e.clipboardData.files][0];if(f){e.preventDefault();setImg(f)}});
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{e.preventDefault();setImg(e.dataTransfer.files[0])});
+
+/* render */
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function inline(s){return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')}
+function md(text){
+  return text.split("```").map((p,i)=>{
+    if(i%2)return"<pre><code>"+esc(p.replace(/^[^\n]*\n/,"").replace(/\n$/,""))+"</code></pre>";
+    return p.split(/\n{2,}/).filter(x=>x.trim()).map(b=>{
+      const L=b.split("\n");
+      if(/^#{1,4} /.test(b))return"<h3>"+inline(b.replace(/^#+ /,""))+"</h3>";
+      if(L.every(l=>/^\s*[-*] /.test(l)))return"<ul>"+L.map(l=>"<li>"+inline(l.replace(/^\s*[-*] /,""))+"</li>").join("")+"</ul>";
+      if(L.every(l=>/^\s*\d+[.)] /.test(l)))return"<ol>"+L.map(l=>"<li>"+inline(l.replace(/^\s*\d+[.)] /,""))+"</li>").join("")+"</ol>";
+      return"<p>"+L.map(inline).join("<br>")+"</p>";
+    }).join("");
+  }).join("");
+}
+function hello(){
+  const h=new Date().getHours(),g=h<12?"Good morning":h<18?"Good afternoon":"Good evening",n=S("name");
+  log.innerHTML='<div class="hello"><img class="hlogo" alt="Elara"><h2></h2><p>Hi, I am Elara. How can I help you today?</p><div class="chips"></div></div>';
+  log.querySelector("h2").textContent=g+(n?", "+n:"")+"!";log.querySelector(".hlogo").src=LOGO;
+  ["Explain something simply","Help me write an email","Give me a study plan","Tell me a fun fact"].forEach(t=>{
+    const b=document.createElement("button");b.textContent=t;b.onclick=()=>{input.value=t;send()};log.querySelector(".chips").appendChild(b)});
+}
+function act(label,fn){const b=document.createElement("button");b.textContent=label;b.onclick=()=>fn(b);return b}
+function addMsg(m,i,last){
+  const d=document.createElement("div"),b=document.createElement("div"),a=document.createElement("div");
+  d.className="msg "+(m.role==="user"?"user":"bot");b.className="bubble";a.className="acts";
+  if(m.role==="user"){
+    if(m.img){const im=new Image();im.src=m.img;b.appendChild(im)}else if(m.hadImg)b.append("[photo] ");
+    if(m.doc)b.append("[file: "+m.doc.name+"] ");
+    b.append(m.content||"");d.appendChild(b);
+    a.appendChild(act("Edit",()=>{if(busy)return;input.value=m.content;cur.messages.length=i;persist();render();input.focus()}));d.appendChild(a);
+  }else{
+    const t=document.createElement("details");t.className="think";t.hidden=!m.think;t.innerHTML="<summary>Thinking</summary><div></div>";t.lastChild.textContent=m.think||"";
+    d.appendChild(t);b.innerHTML=m.content?md(m.content):'<span class="dots">Elara is thinking</span>';
+    if(m.imgUrl){const im=new Image();im.src=m.imgUrl;im.alt=m.content;im.style.cssText="max-width:100%;border-radius:12px;margin-top:8px";b.appendChild(im)}
+    d.appendChild(b);
+    if(m.content){
+      a.appendChild(act("Read aloud",bt=>speak(m.content,bt)));
+      a.appendChild(act("Copy",bt=>{navigator.clipboard&&navigator.clipboard.writeText(m.content);bt.textContent="Copied";setTimeout(()=>bt.textContent="Copy",1200)}));
+      if(last)a.appendChild(act("Regenerate",()=>{if(busy)return;cur.messages.pop();run()}));
+      d.appendChild(a);
+    }
+  }
+  log.appendChild(d);return b;
+}
+function render(){
+  log.innerHTML="";
+  if(!cur||!cur.messages.length)hello();else cur.messages.forEach((m,i)=>addMsg(m,i,i===cur.messages.length-1));
+  chat.scrollTop=chat.scrollHeight;
+  if(window.renderMathInElement)try{renderMathInElement(log,{delimiters:[{left:"$$",right:"$$",display:true},{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}],throwOnError:false})}catch(e){}
+  const l=$("list"),q=$("q").value.toLowerCase();l.innerHTML="";
+  [...chats].sort((a,b)=>!!b.pin-!!a.pin).filter(c=>!q||(c.title+" "+c.messages.map(m=>m.content).join(" ")).toLowerCase().includes(q)).forEach(c=>{
+    const it=document.createElement("div");it.className="item"+(cur===c?" cur":"")+(c.pin?" pin":"");
+    const s=document.createElement("span");s.textContent=c.title;
+    const mk=(t,title,cls,fn)=>{const i=document.createElement("i");i.textContent=t;i.title=title;i.className=cls;i.onclick=e=>{e.stopPropagation();fn()};return i};
+    it.onclick=()=>{cur=c;$("side").classList.remove("open");render()};
+    it.append(s,mk("pin","Pin","",()=>{c.pin=!c.pin;persist();render()}),mk("edit","Rename","",()=>{const n=prompt("Rename chat",c.title);if(n){c.title=n.trim();persist();render()}}),mk("×","Delete","d",()=>{chats=chats.filter(k=>k!==c);if(cur===c)cur=null;persist();render()}));
+    l.appendChild(it);
+  });
+}
+$("q").oninput=render;
+
+/* errors + streaming */
+function explain(st,body){
+  let m="";try{m=JSON.parse(body).error.message||""}catch(e){m=body}
+  if(st===401)return"Invalid or missing API key (401). Open Settings and paste a valid key.";
+  if(st===402)return"This model needs credits (402). Choose a model ending in :free.";
+  if(st===404)return"No free model was available (404). "+m+"\n\nOpen openrouter.ai/settings/privacy and allow free models, then try again.";
+  if(st===429)return"Free rate limit reached (429). Wait a minute and try again.";
+  return"Error "+st+": "+m;
+}
+async function stream(model,msgs,signal,temp,onText,onThink){
+  const res=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",signal,
+    headers:{"Authorization":"Bearer "+S("orkey"),"Content-Type":"application/json","X-Title":"Elara"},
+    body:JSON.stringify({model,messages:msgs,stream:true,...(temp!==""&&{temperature:+temp}),...(S("max")&&{max_tokens:+S("max")})})});
+  if(!res.ok)throw{status:res.status,body:await res.text()};
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf="",got=false;
+  while(true){
+    const{done,value}=await rd.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});const lines=buf.split("\n");buf=lines.pop();
+    for(const ln of lines){
+      const l=ln.trim();if(!l.startsWith("data:"))continue;
+      const d=l.slice(5).trim();if(d==="[DONE]")continue;
+      let j;try{j=JSON.parse(d)}catch(e){continue}
+      if(j.error)throw{status:j.error.code||500,body:JSON.stringify({error:j.error})};
+      const dl=j.choices&&j.choices[0]&&j.choices[0].delta;if(!dl)continue;
+      const r=dl.reasoning||dl.reasoning_content;if(r)onThink(r);
+      if(dl.content){got=true;onText(dl.content)}
+    }
+  }
+  if(!got)throw{status:204,body:"The model returned no text."};
+}
+
+/* send */
+const ICON_SEND='<svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',ICON_STOP='<svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+function setBusy(b){busy=b;sendBtn.innerHTML=b?ICON_STOP:ICON_SEND;sendBtn.title=sendBtn.ariaLabel=b?"Stop":"Send";sendBtn.classList.toggle("stop",b)}
+function send(){
+  if(busy){controller&&controller.abort();return}
+  const text=input.value.trim()||(pendingDoc&&!pending?"Summarize this file.":"");if(!text&&!pending)return;
+  if(!S("orkey")){dlg.showModal();return}
+  if(synth)synth.cancel();
+  if(S("memoff")!=="1")learn(text);
+  if(!cur){cur={id:Date.now(),title:text.slice(0,40)||"Photo",messages:[]};chats.unshift(cur)}
+  const d=!pending&&S("mathoff")!=="1"&&localMath(text);
+  cur.messages.push({role:"user",content:text,img:pending,hadImg:!!pending,doc:pendingDoc});
+  pending=null;pendingDoc=null;showPrev();input.value="";input.style.height="auto";
+  const gp=text.match(IMGRE);if(gp){genImage(gp[1]);return}
+  if(d){cur.messages.push({role:"assistant",content:"**"+d.e+" = "+d.v+"**\n\nExact result from the built-in calculator."});persist();render();if(J.on)jSay("The answer is "+d.v,jAfter);return}
+  persist();run();
+}
+async function run(){
+  render();
+  const bubble=addMsg({role:"assistant",content:""});chat.scrollTop=chat.scrollHeight;
+  const det=bubble.previousSibling;
+  setBusy(true);controller=new AbortController();
+  const lastU=[...cur.messages].reverse().find(m=>m.role==="user"),vision=cur.messages.some(m=>m.img),
+        math=S("mathoff")!=="1"&&!vision&&looksMath(lastU?lastU.content:""),pool=vision?VIS:FREE;
+  let order=[...(pool.includes(modelSel.value)?[modelSel.value]:[]),...pool.filter(m=>m!==modelSel.value)];
+  if(math&&!REASON.test(modelSel.value))order=[...order.filter(m=>REASON.test(m)),...order.filter(m=>!REASON.test(m))];
+  order=order.slice(0,4);
+  let ans="",think="",err=null,ok=false;
+  const show=t=>{bubble.innerHTML=md(fmtTags(t));chat.scrollTop=chat.scrollHeight};
+  for(const model of order){
+    const msgs=apiMsgs(math);ans="";
+    try{
+      for(let round=0;round<8;round++){
+        let seg="",hit=null;const rc=new AbortController();controller.signal.onabort=()=>rc.abort();
+        try{
+          await stream(model,msgs,rc.signal,math?"0.2":S("temp"),
+            t=>{if(hit)return;seg+=t;const m=math&&seg.match(TAG);if(m){hit=m;seg=seg.slice(0,m.index+m[0].length);rc.abort()}show(ans+seg)},
+            r=>{think+=r;det.hidden=false;det.lastChild.textContent=think});
+        }catch(e){if(!(e.name==="AbortError"&&hit)){if(e.name==="AbortError")ans+=seg;throw e}}
+        if(!hit){ans+=seg;break}
+        const x=hit[1].trim(),v=calcStr(x);
+        ans+=seg.replace(TAG,()=>"`"+x+"` = **"+v+"**")+"\n";
+        msgs.push({role:"assistant",content:seg},{role:"user",content:"Calculator result: "+x+" = "+v+". Continue from here."});
+        show(ans);
+      }
+      ok=true;break;
+    }catch(e){
+      if(e.name==="AbortError"){ok=true;err=null;break}
+      err=e;if(ans||[401,402].includes(+e.status))break;
+    }
+  }
+  if(!order.length)err={status:400,body:JSON.stringify({error:{message:"No free vision model is available right now. Remove the photo or try later."}})};
+  ans=ans.trim();
+  if(ans)cur.messages.push({role:"assistant",content:ans,think});
+  persist();setBusy(false);render();
+  if(!ok&&err){
+    const el=document.createElement("div");el.className="err";
+    el.textContent=err.status?explain(+err.status,err.body):"Network error: "+err.message+"\nCheck your internet connection.";
+    log.appendChild(el);
+  }
+  if(J.cut){J.cut=false}
+  else if(J.on){const a=ans.match(/Answer:\s*([\s\S]+)$/i);jSay(ans?(a?"The answer is "+a[1]:ans.slice(0,500)):(err?"Sorry, I could not get an answer.":""),jAfter)}
+  else if(ans&&autoRead)speak(ans,null);
+}
+
+/* export + install */
+$("exp").onclick=()=>{
+  if(!cur||!cur.messages.length){toast("Nothing to export");return}
+  const t=cur.messages.map(m=>"## "+(m.role==="user"?"You":"AI")+"\n\n"+m.content).join("\n\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/markdown"}));
+  a.download=(cur.title||"chat").replace(/[^\w]+/g,"-")+".md";a.click();
+};
+let dip;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;$("inst").hidden=false});
+$("inst").onclick=()=>dip&&dip.prompt();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+sendBtn.onclick=send;
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+input.addEventListener("input",()=>{input.style.height="auto";input.style.height=Math.min(input.scrollHeight,180)+"px"});
+$("newChat").onclick=()=>{if(controller)controller.abort();cur=null;$("side").classList.remove("open");render();input.focus()};
+$("menu").onclick=()=>$("side").classList.toggle("open");
+if(S("pinh"))lockNow();
+render();
+</script>
+</body>
+</html>
